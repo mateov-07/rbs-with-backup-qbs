@@ -1,6 +1,6 @@
 """
 Mateo Villalobos
-CSE 163
+CSE 163 AB
 
 File that does Exploratory Data Analysis for analysis.py. All of the
 information here is used within the EDA Results section of the writeup.
@@ -183,6 +183,7 @@ def weekly_eda(weekly: pd.DataFrame, starter_rbs: pd.DataFrame) -> None:
     plt.xlabel('Season')
     plt.ylabel('RB rushing EPA allowed per carry')
     plt.savefig('eda-imgs/eda_run_defense.png', bbox_inches='tight', dpi=200)
+    plt.close()
 
 
 def combined_eda(combined: pd.DataFrame) -> None:
@@ -247,6 +248,7 @@ def combined_eda(combined: pd.DataFrame) -> None:
     plt.xlabel('EPA per rush in the game')
     plt.ylabel('Density')
     plt.savefig('eda-imgs/eda_epa_by_role.png', bbox_inches='tight', dpi=200)
+    plt.close()
 
 
 def check_assumptions(combined: pd.DataFrame) -> None:

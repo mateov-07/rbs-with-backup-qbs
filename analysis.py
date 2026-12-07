@@ -1,7 +1,6 @@
 """
 Mateo Villalobos
-
-CSE 163
+CSE 163 AB
 
 File that analyzes how a backup quarterback affects his team's starting
 running back. Combines dataframe schedule and weekly player stats for the
@@ -274,7 +273,7 @@ def research_question_three(df: pd.DataFrame) -> None:
     """
     Compares the starting RB's raw and opponent-adjusted EPA per rush
     in starter and backup QB games, and whether the two faced differently-
-    strengthed run defenses using paired t-tests. Graphs a scatterplot of
+    strengthened run defenses using paired t-tests. Graphs a scatterplot of
     EPA per rush against opponent run defenses with a best-fit line for
     each QB role.
     """

@@ -1,7 +1,6 @@
 """
 Mateo Villalobos
-
-CSE 163
+CSE 163 AB
 
 Test file for analysis.py and eda.py to ensure that each function
 returns the correct answer and targets edge cases.
