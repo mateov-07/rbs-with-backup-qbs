@@ -197,7 +197,7 @@ def research_question_one(df: pd.DataFrame) -> None:
     Compares the starting RB's average EPA per rush in starter and backup
     QB games paired by team and season. Prints the means of both roles and
     the paired t-test result, and graphs a scatter plot of averages with
-    the general mean marked.
+    the general mean and the line of equal efficiency marked.
     """
     df['epa_per_rush'] = df['rushing_epa'] / df['carries']
     starters = df[(~df['backup_qb']) & (df['carries'] >= 6)]
@@ -213,16 +213,26 @@ def research_question_one(df: pd.DataFrame) -> None:
                                    paired['epa_per_rush_backup'])
     starter_epa_mean = paired['epa_per_rush_starter'].mean()
     backup_epa_mean = paired['epa_per_rush_backup'].mean()
+    worse_with_backup = (paired['epa_per_rush_backup'] <
+                         paired['epa_per_rush_starter']).sum()
+    low = min(paired['epa_per_rush_starter'].min(),
+              paired['epa_per_rush_backup'].min())
+    high = max(paired['epa_per_rush_starter'].max(),
+               paired['epa_per_rush_backup'].max())
 
     print('Starter mean:', starter_epa_mean)
     print('Backup mean:', backup_epa_mean)
+    print('Team seasons worse with backup:', worse_with_backup, 'of',
+          len(paired))
     print('t =', ttest_result.statistic, 'p =', ttest_result.pvalue)
 
     sns.relplot(data=paired, x='epa_per_rush_starter',
-                y='epa_per_rush_backup', hue='team')
+                y='epa_per_rush_backup')
     plt.title('Starter QBs vs Backup QBs: RB EPA per rush')
     plt.xlabel('RB EPA per rush with starting QB')
     plt.ylabel('RB EPA per rush with backup QB')
+    # Marks dashed line where the RB is equally efficient with both QBs
+    plt.plot([low, high], [low, high], color='red', linestyle='--')
     # Used to mark the averages of RB EPAs via a scatterplot annotation
     plt.scatter(starter_epa_mean, backup_epa_mean, color='black')
     plt.annotate('Average', (starter_epa_mean, backup_epa_mean),
@@ -235,7 +245,8 @@ def research_question_two(df: pd.DataFrame) -> None:
     Compares the starting RB's carries per game, team touch percentage,
     and PPR fantasy points in starter and backup QB games, paired by
     team and season. Prints a paired t-test result for each measure and
-    graphs a box plot of each measure by QB role.
+    graphs a box plot of each measure by QB role, as well as the starter
+    and backup means.
     """
     df['touches'] = df['carries'] + df['receptions']
     df['team_touches'] = df['carries_team'] + df['receptions_team']
@@ -259,6 +270,9 @@ def research_question_two(df: pd.DataFrame) -> None:
         ttest_result = stats.ttest_rel(paired[metric + '_starter'],
                                        paired[metric + '_backup'])
 
+        print(labels[metric], '| Starter mean:',
+              paired[metric + '_starter'].mean(),
+              '| Backup mean:', paired[metric + '_backup'].mean())
         print(labels[metric], 't =', ttest_result.statistic,
               'p =', ttest_result.pvalue)
 
@@ -275,7 +289,7 @@ def research_question_three(df: pd.DataFrame) -> None:
     in starter and backup QB games, and whether the two faced differently-
     strengthened run defenses using paired t-tests. Graphs a scatterplot of
     EPA per rush against opponent run defenses with a best-fit line for
-    each QB role.
+    each QB role, as well as the starter and backup means.
     """
     df['epa_per_rush'] = df['rushing_epa'] / df['carries']
     df['adjusted_epa'] = df['epa_per_rush'] - df['opp_epa_allowed']
@@ -297,14 +311,20 @@ def research_question_three(df: pd.DataFrame) -> None:
         ttest_result = stats.ttest_rel(paired[metric + '_starter'],
                                        paired[metric + '_backup'])
 
+        print(labels[metric], '| Starter mean:',
+              paired[metric + '_starter'].mean(),
+              '| Backup mean:', paired[metric + '_backup'].mean())
         print(labels[metric], 't =', ttest_result.statistic,
               'p =', ttest_result.pvalue)
 
     min_carries['qb_role'] = 'Starter QB'
     min_carries.loc[min_carries['backup_qb'], 'qb_role'] = 'Backup QB'
 
-    sns.lmplot(data=min_carries, x='opp_epa_allowed', y='epa_per_rush',
-               hue='qb_role')
+    # scatter_kws makes the dots less opaque so the line is visible
+    plot = sns.lmplot(data=min_carries, x='opp_epa_allowed',
+                      y='epa_per_rush', hue='qb_role',
+                      scatter_kws={'alpha': 0.3})
+    plot.legend.set_title('QB Role')
     plt.title('Starting RB EPA per rush vs. opponent run defense')
     plt.xlabel('Opponent EPA allowed per rush')
     plt.ylabel('Starting RB EPA per rush')
